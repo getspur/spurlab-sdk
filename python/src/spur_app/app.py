@@ -139,10 +139,12 @@ class App:
             self._mcp = FastMCP(self._name)
         return self._mcp
 
-    def tool(self) -> Callable[[F], F]:
+    def tool(self, **kwargs: Any) -> Callable[[F], F]:
         """Decorator that registers a function as an MCP tool.
 
-        Delegates directly to ``FastMCP.tool()``.
+        Delegates to ``FastMCP.tool(**kwargs)``. Pass ``name=`` /
+        ``description=`` when the MCP-facing name should differ from the
+        Python function name (agent-stable app prefixes).
 
         Example
         -------
@@ -151,8 +153,12 @@ class App:
             @app.tool()
             def my_tool(x: int) -> str:
                 return str(x)
+
+            @app.tool(name="growth_list_posts", description="Use this when…")
+            def list_posts() -> dict:
+                ...
         """
-        return self._get_mcp().tool()  # type: ignore[no-any-return]
+        return self._get_mcp().tool(**kwargs)  # type: ignore[no-any-return]
 
     def run(self) -> None:
         """Start the MCP server with the stdio transport.
